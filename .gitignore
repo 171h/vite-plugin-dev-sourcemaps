@@ -1,0 +1,21 @@
+# dependencies
+node_modules
+.pnpm-store
+
+# build output
+dist
+coverage
+*.tgz
+
+# cache
+.eslintcache
+tsconfig.tsbuildinfo
+*.log
+
+# environment
+*.local
+.env
+
+# macOS / Windows
+.DS_Store
+Thumbs.db

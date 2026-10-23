@@ -1,0 +1,89 @@
+name: Release
+
+# 由 `pnpm release:github` 推送的 v* tag 触发：在 CI 端完成检查、构建，
+# 发布 npm 包，并把 tarball 与从 CHANGELOG 提取的发布说明发布到 GitHub Releases。
+# 本地 `pnpm release` 已经发布过 npm 时，会检测版本并跳过重复 publish。
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write # 创建 Release / 上传资源必需
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # 读取 CHANGELOG 与提交历史需要
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test:run
+
+      - name: Build
+        run: pnpm build
+
+      - name: Validate package
+        run: pnpm check:package
+
+      - name: Pack tarball
+        run: pnpm pack --pack-destination dist
+
+      - name: Check whether npm version already exists
+        id: npm-version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if npm view "vite-plugin-dev-sourcemaps@${version}" version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "npm 上已存在 v${version}，跳过 publish。"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            echo "npm 上不存在 v${version}，将执行 publish。"
+          fi
+
+      - name: Publish to npm
+        if: steps.npm-version.outputs.published != 'true'
+        run: pnpm publish --no-git-checks --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Extract release notes
+        id: notes
+        run: node scripts/extract-release-notes.mjs "${{ github.ref_name }}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          body_path: dist/release-notes.md
+          files: |
+            dist/*.tgz
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}

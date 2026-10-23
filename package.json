@@ -1,0 +1,80 @@
+{
+  "name": "vite-plugin-dev-sourcemaps",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Externalize Vite dev-server inline source maps into separate .map responses to avoid Chrome/Edge DevTools freezes (vitejs/vite#23549).",
+  "author": "171h <40647432+171h@users.noreply.github.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/171h/vite-plugin-dev-sourcemaps#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/171h/vite-plugin-dev-sourcemaps.git"
+  },
+  "bugs": {
+    "url": "https://github.com/171h/vite-plugin-dev-sourcemaps/issues"
+  },
+  "keywords": [
+    "vite",
+    "vite-plugin",
+    "sourcemap",
+    "source-map",
+    "dev-server",
+    "devtools",
+    "vitejs-vite-23549"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "packageManager": "pnpm@12.11.2",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "dev": "tsdown --watch",
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "check:package": "publint",
+    "prepublishOnly": "pnpm run build",
+    "prepare": "node scripts/install-git-hooks.mjs",
+    "release": "node scripts/release.mjs",
+    "release:github": "node scripts/release-github.mjs",
+    "release:notes": "node scripts/extract-release-notes.mjs",
+    "validate:commit-policy": "node scripts/validate-commit-policy.mjs --ref HEAD"
+  },
+  "peerDependencies": {
+    "vite": ">=5.0.0"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
+    "@types/node": "^26.6.5",
+    "eslint": "^10.13.0",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  }
+}
