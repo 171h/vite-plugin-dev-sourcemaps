@@ -154,6 +154,46 @@ pnpm check:package
 
 ## 发布与版本管理
 
+### 本地直接发布到 npm
+
+适用于版本号已经确定、只想把当前 `package.json` 版本上传到 npm 的场景：
+
+```bash
+# 首次发布前登录 npmjs（本项目默认发布到 npmjs，而不是 npmmirror）
+pnpm login --registry https://registry.npmjs.org
+
+# 检查版本/登录状态，执行 lint、typecheck、test、build、publint，确认后发布
+pnpm publish:npm
+
+# 预演：执行全部检查并在本地打包，但不真正上传
+pnpm publish:npm --dry-run
+
+# 发布预发布版本到 next tag
+pnpm publish:npm --tag next
+
+# 跳过发布前检查（不推荐）
+pnpm publish:npm --skip-checks
+```
+
+`publish:npm` 的行为：
+
+- 默认发布到 `https://registry.npmjs.org`，不受本机 npm 镜像源影响；可用 `--registry` 或 `NPM_REGISTRY` 覆盖。
+- 发布前检查 npm 上是否已存在同一版本，避免覆盖失败。
+- 检查当前 npm 登录状态（`--dry-run` 跳过）。
+- 默认执行 `lint`、`typecheck`、`test:run`、`build`、`check:package`。
+- `--tag`、`--otp`、`--provenance`、`--force` 等参数会原样传给 `pnpm publish`。
+- 不修改版本号、不生成 CHANGELOG、不创建 commit/tag；完整发布流程请使用 `pnpm release`。
+
+如果已经登录并且不需要额外检查，也可以直接使用原生命令：
+
+```bash
+pnpm publish --access public --registry https://registry.npmjs.org
+```
+
+原生 `pnpm publish` 会通过 `prepublishOnly` 自动构建，但不会执行 lint/测试/版本存在性检查。
+
+### 完整发布流程
+
 发布脚本与 `ext-engineer` 项目保持一致的交互方式：
 
 ```bash

@@ -47,6 +47,8 @@ export const ignoredHeaderPatterns = [
 
 export const allowedTypes = typeGroups.map(item => item.type)
 
+export const NPM_REGISTRY = 'https://registry.npmjs.org'
+
 export const REPO_BUILTIN = {
   slug: '171h/vite-plugin-dev-sourcemaps',
   actionsUrl: 'https://github.com/171h/vite-plugin-dev-sourcemaps/actions',

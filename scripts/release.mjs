@@ -18,6 +18,7 @@ import {
   generateChangelog,
   gitCommitAndTag,
   gitPush,
+  NPM_REGISTRY,
   promptVersion,
   renderChangelogBlock,
   repoRoot,
@@ -135,7 +136,7 @@ async function main() {
     if (willPublish) {
       console.log('\n▶ 发布到 npm ...')
       try {
-        run('pnpm publish --no-git-checks --access public')
+        run(`pnpm publish --no-git-checks --access public --registry ${NPM_REGISTRY}`)
         console.log(`✅ 已发布到 npm：https://www.npmjs.com/package/vite-plugin-dev-sourcemaps/v/${version}`)
       }
       catch (error) {
